@@ -153,4 +153,61 @@
     FIGURES.forEach((src, i) => {
         const fig = document.createElement("figure");
         fig.tabIndex = 0;
-        const
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        fig.appendChild(img);
+        fig.addEventListener("click", () => open(i));
+        fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); } });
+        gallery.appendChild(fig);
+    });
+
+    /* ---------- fade figures in as they scroll into view ---------- */
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); }
+        });
+    }, { rootMargin: "0px 0px -40px 0px" });
+    gallery.querySelectorAll("figure").forEach(f => io.observe(f));
+
+    /* ---------- lightbox ---------- */
+    function show(i) {
+        current = (i + FIGURES.length) % FIGURES.length;
+        lbImg.src = FIGURES[current];
+    }
+    function open(i) {
+        show(i);
+        lb.classList.add("open");
+        document.body.style.overflow = "hidden";
+        document.getElementById("lbClose").focus();
+    }
+    function close() {
+        lb.classList.remove("open");
+        document.body.style.overflow = "";
+        gallery.children[current]?.focus();
+    }
+
+    document.getElementById("lbClose").addEventListener("click", e => { e.stopPropagation(); close(); });
+    document.getElementById("lbPrev").addEventListener("click",  e => { e.stopPropagation(); show(current - 1); });
+    document.getElementById("lbNext").addEventListener("click",  e => { e.stopPropagation(); show(current + 1); });
+    lbImg.addEventListener("click", e => e.stopPropagation());
+    lb.addEventListener("click", close);
+
+    document.addEventListener("keydown", e => {
+        if (!lb.classList.contains("open")) return;
+        if (e.key === "Escape")     close();
+        if (e.key === "ArrowLeft")  show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+    });
+
+    /* hide prev/next when there is only one figure */
+    if (FIGURES.length < 2) {
+        document.getElementById("lbPrev").hidden = true;
+        document.getElementById("lbNext").hidden = true;
+    }
+    </script>
+
+</body>
+</html>
